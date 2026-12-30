@@ -39,4 +39,31 @@ return [
     'ios_team_id' => env('IOS_TEAM_ID', 'US9GF4T232'),
     'ios_app_store_url' => env('IOS_APPSTORE_URL', 'https://apps.apple.com/us/app/acts-mobile/id1456736511'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Additional Apps
+    |--------------------------------------------------------------------------
+    */
+
+    'apps' => [
+        'born_again' => [
+            'applinks_url_prefix' => env('BA_APPLINKS_PREFIX', 'born-again/applinks/*'),
+            'enable_ios' => env('BA_APPLINKS_IOS', true),
+            'enable_android' => env('BA_APPLINKS_ANDROID', true),
+            'enable_web' => env('BA_APPLINKS_WEB', true),
+            'web_redirect_url' => env('BA_APPLINKS_WEB_URL', ''),
+            'associated_domain' => env('APPLINKS_DOMAIN', 'https://www.actsnet.org/'),
+
+            'android_package_name' => env('BA_ANDROID_PACKAGE', ''),
+            // Add the Born Again signing certificate fingerprints here.
+            'android_sha256_cert_fingerprints' => [],
+            'android_playstore_url' => env('BA_ANDROID_PLAYSTORE_URL', ''),
+
+            'ios_package_name' => env('BA_IOS_PACKAGE', ''),
+            'ios_app_custom_link' => env('BA_IOS_APP_CUSTOM_LINK', ''),
+            'ios_team_id' => env('BA_IOS_TEAM_ID', ''),
+            'ios_app_store_url' => env('BA_IOS_APPSTORE_URL', ''),
+        ],
+    ],
+
 ];
