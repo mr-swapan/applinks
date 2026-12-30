@@ -6,6 +6,36 @@ use InvalidArgumentException;
 
 class ApplinksService
 {
+    public function configForApp(string $app = 'default'): array
+    {
+        if ($app === 'default') {
+            return (array) config('applinks', []);
+        }
+
+        $apps = (array) config('applinks.apps', []);
+        if (! isset($apps[$app]) || ! is_array($apps[$app])) {
+            throw new InvalidArgumentException("Unknown applinks app: {$app}");
+        }
+
+        return $apps[$app];
+    }
+
+    public function prefixForApp(string $app = 'default'): string
+    {
+        $settings = $this->configForApp($app);
+        $prefix = trim(rtrim($settings['applinks_url_prefix'] ?? '', '/*'), '/');
+
+        if ($prefix === '') {
+            if ($app !== 'default') {
+                throw new InvalidArgumentException("An applinks URL prefix is required for {$app}.");
+            }
+
+            return 'applinks';
+        }
+
+        return $prefix;
+    }
+
     private function os(): string
     {
         $userAgent = strtolower(request()->userAgent() ?? '');
@@ -26,31 +56,26 @@ class ApplinksService
         return "UNKNOWN";
     }
 
-    public function create(array|string $data, string $webUrl = ''): string
+    public function create(array|string $data, string $webUrl = '', string $app = 'default'): string
     {
-        $prefix = config('applinks.applinks_url_prefix', 'applinks/*');
-        $prefix = trim(rtrim($prefix, "/*"), '/');
-        if ($prefix === '') {
-            $prefix = 'applinks';
-        }
+        $settings = $this->configForApp($app);
+        $prefix = $this->prefixForApp($app);
 
         if (is_array($data)) {
             if ($webUrl !== '') {
                 $data['web_url'] = $webUrl;
             }
             $query = http_build_query(array_map('rawurlencode', $data));
-        } elseif (is_string($data)) {
-            $query = $data;
         } else {
-            throw new InvalidArgumentException("first argument of function 'Applinks::create' should be array or string.");
+            $query = $data;
         }
 
-        $associatedDomain = config('applinks.associated_domain');
+        $associatedDomain = $settings['associated_domain'] ?? config('applinks.associated_domain');
         if (empty($associatedDomain)) {
             $associatedDomain = url('/');
         }
 
-        if (!str_ends_with($associatedDomain, '/')) {
+        if (! str_ends_with($associatedDomain, '/')) {
             $associatedDomain .= '/';
         }
 
